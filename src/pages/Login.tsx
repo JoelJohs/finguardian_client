@@ -5,6 +5,7 @@ import { Navigate } from "react-router";
 const Login = () => {
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
+    const [rememberMe, setRememberMe] = useState(false);
     const { login, loading, isAuthenticated, user, error } = useAuth();
 
     // Si ya está autenticado, redirigir a su área personal
@@ -16,8 +17,8 @@ const Login = () => {
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        console.log("Attempting login with:", { username, password: "***" });
-        login(username, password);
+        console.log("Attempting login with:", { username, password: "***", rememberMe });
+        login(username, password, rememberMe);
     };
 
     // Si está autenticado, redirigir
@@ -38,9 +39,11 @@ const Login = () => {
                 {/* Logo y volver */}
                 <div className="text-center mb-8">
                     <div className="flex items-center justify-center space-x-2 mb-6">
-                        <div className="w-12 h-12 bg-gradient-to-r from-indigo-600 to-purple-600 rounded-2xl flex items-center justify-center">
-                            <span className="text-white font-bold text-xl">F</span>
-                        </div>
+                        <img
+                            src="/finguardian_logo.png"
+                            alt="FinGuardian Logo"
+                            className="w-12 h-12"
+                        />
                         <h1 className="text-2xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
                             FinGuardian
                         </h1>
@@ -108,12 +111,21 @@ const Login = () => {
                     </div>
 
                     <div className="flex items-center justify-between">
-                        <label className="flex items-center">
+                        <label className="flex items-center group cursor-pointer">
                             <input
                                 type="checkbox"
-                                className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+                                checked={rememberMe}
+                                onChange={(e) => setRememberMe(e.target.checked)}
+                                className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded transition-colors"
                             />
-                            <span className="ml-2 text-sm text-gray-600">Recordarme</span>
+                            <div className="ml-2">
+                                <span className="text-sm text-gray-600 group-hover:text-gray-800 transition-colors">
+                                    Recordarme
+                                </span>
+                                <p className="text-xs text-gray-400">
+                                    {rememberMe ? "Sesión activa por 7 días" : "Sesión activa por 24 horas"}
+                                </p>
+                            </div>
                         </label>
                         <a href="#" className="text-sm text-indigo-600 hover:text-indigo-800 font-medium">
                             ¿Olvidaste tu contraseña?
@@ -150,7 +162,7 @@ const Login = () => {
                 <div className="text-center mt-8 pt-6 border-t border-gray-200">
                     <p className="text-gray-600 text-sm">
                         ¿No tienes cuenta?{" "}
-                        <a href="#" className="text-indigo-600 hover:text-indigo-800 font-medium hover:underline transition-colors">
+                        <a href="/register" className="text-indigo-600 hover:text-indigo-800 font-medium hover:underline transition-colors">
                             Regístrate gratis
                         </a>
                     </p>
