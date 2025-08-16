@@ -17,6 +17,12 @@ export default function Home() {
                         </div>
                         <div className="flex items-center space-x-4">
                             <a
+                                href="/register"
+                                className="text-indigo-600 hover:text-indigo-800 font-medium transition-colors"
+                            >
+                                Registrarse
+                            </a>
+                            <a
                                 href="/login"
                                 className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-6 py-2.5 rounded-full text-sm font-medium hover:from-indigo-700 hover:to-purple-700 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
                             >
@@ -51,7 +57,7 @@ export default function Home() {
 
                     <div className="flex flex-col sm:flex-row gap-4 justify-center mb-16">
                         <a
-                            href="/login"
+                            href="/register"
                             className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-8 py-4 rounded-full text-lg font-medium hover:from-indigo-700 hover:to-purple-700 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-1 group"
                         >
                             Comenzar Ahora

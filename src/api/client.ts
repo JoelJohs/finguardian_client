@@ -1,13 +1,18 @@
 import axios from 'axios';
 
-// En desarrollo, usar URL relativa para aprovechar el proxy de Vite
-// En producción, usar la URL completa del backend
-const BASE_URL = import.meta.env.MODE === 'development'
-    ? '' // URL relativa, el proxy de Vite redirigirá /api a localhost:3000
-    : import.meta.env.VITE_API_URL || 'http://localhost:3000';
+// Configuración dinámica del backend
+const getBaseURL = () => {
+    // En desarrollo, usar proxy de Vite para evitar problemas de CORS
+    if (import.meta.env.MODE === 'development') {
+        return ''; // URL relativa, el proxy de Vite redirigirá /api
+    }
+
+    // En producción, usar la URL del .env o una por defecto
+    return import.meta.env.VITE_API_URL || 'https://your-production-api.com';
+};
 
 const api = axios.create({
-    baseURL: BASE_URL,
+    baseURL: getBaseURL(),
     withCredentials: true,
     timeout: 10000,
 });

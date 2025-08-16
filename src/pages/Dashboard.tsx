@@ -1,8 +1,25 @@
 
 import { useAuth } from "../hooks/useAuth";
+import { useSummary } from "../hooks/useSumary"; // Mantener el nombre existente (con el typo)
+import { Loader } from "../components/Loader";
 
 const Dashboard = () => {
     const { user } = useAuth();
+    const { data: summaryData, isLoading, error } = useSummary();
+
+    if (isLoading) {
+        return <Loader />;
+    }
+
+    if (error) {
+        return (
+            <div className="p-6">
+                <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl p-4">
+                    Error al cargar los datos del dashboard. Por favor, intenta de nuevo.
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="p-6">
@@ -19,22 +36,30 @@ const Dashboard = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
                 <div className="bg-white p-6 rounded-lg shadow">
                     <h3 className="text-sm font-medium text-gray-500">Balance Total</h3>
-                    <p className="text-2xl font-bold text-green-600">$12,345.67</p>
+                    <p className="text-2xl font-bold text-green-600">
+                        ${summaryData?.summary?.balance?.toFixed(2) || '0.00'}
+                    </p>
                 </div>
 
                 <div className="bg-white p-6 rounded-lg shadow">
                     <h3 className="text-sm font-medium text-gray-500">Ingresos del Mes</h3>
-                    <p className="text-2xl font-bold text-blue-600">$3,450.00</p>
+                    <p className="text-2xl font-bold text-blue-600">
+                        ${summaryData?.summary?.income?.toFixed(2) || '0.00'}
+                    </p>
                 </div>
 
                 <div className="bg-white p-6 rounded-lg shadow">
                     <h3 className="text-sm font-medium text-gray-500">Gastos del Mes</h3>
-                    <p className="text-2xl font-bold text-red-600">$2,187.43</p>
+                    <p className="text-2xl font-bold text-red-600">
+                        ${summaryData?.summary?.expense?.toFixed(2) || '0.00'}
+                    </p>
                 </div>
 
                 <div className="bg-white p-6 rounded-lg shadow">
                     <h3 className="text-sm font-medium text-gray-500">Ahorro del Mes</h3>
-                    <p className="text-2xl font-bold text-purple-600">$1,262.57</p>
+                    <p className="text-2xl font-bold text-purple-600">
+                        ${summaryData?.summary?.balance?.toFixed(2) || '0.00'}
+                    </p>
                 </div>
             </div>
 
