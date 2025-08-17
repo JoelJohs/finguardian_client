@@ -3,7 +3,6 @@ import { useState } from "react";
 import { useSummary } from "../hooks/useSumary"; // Mantener el nombre existente (con el typo)
 import { useAuth } from "../hooks/useAuth";
 import { useCategoryStats } from "../hooks/useCategoryStats";
-import { useRecentTransactions } from "../hooks/useRecentTransactions";
 import { Loader } from "../components/Loader";
 import TransactionModal from "../components/TransactionModal";
 import FAB from "../components/FAB";
@@ -12,7 +11,6 @@ const Dashboard = () => {
     const { user } = useAuth();
     const { data: summaryData, isLoading, error } = useSummary();
     const { data: categoryStats, isLoading: categoryStatsLoading } = useCategoryStats(user?.id);
-    const { data: recentTransactions, isLoading: recentTransactionsLoading } = useRecentTransactions(user?.id, 3);
     const [modalOpen, setModalOpen] = useState(false);
 
     // Función para obtener colores de Tailwind basados en el color hex de la categoría
@@ -166,184 +164,127 @@ const Dashboard = () => {
                 </div>
             </div>
 
-            {/* Secciones adicionales */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            {/* Sección de Transacciones por Categoría */}
+            <div className="mb-12">
                 <div className="bg-white/70 backdrop-blur-md p-8 rounded-3xl shadow-xl border border-white/20 hover:shadow-2xl transition-all duration-300">
-                    <div className="flex items-center space-x-3 mb-6">
-                        <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-cyan-600 rounded-xl flex items-center justify-center shadow-lg">
-                            <span className="text-lg">💳</span>
+                    <div className="flex items-center justify-between mb-6">
+                        <div className="flex items-center space-x-3">
+                            <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-pink-600 rounded-xl flex items-center justify-center shadow-lg">
+                                <span className="text-lg">📊</span>
+                            </div>
+                            <div>
+                                <h2 className="text-3xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+                                    Transacciones por Categoría
+                                </h2>
+                                <p className="text-sm text-gray-500">
+                                    {new Date().toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })}
+                                </p>
+                            </div>
                         </div>
-                        <h2 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent">
-                            Transacciones Recientes
-                        </h2>
                     </div>
-                    {recentTransactionsLoading ? (
+
+                    {categoryStatsLoading ? (
                         <div className="flex items-center justify-center py-8">
                             <Loader />
                         </div>
                     ) : (
-                        <div className="space-y-4">
-                            {recentTransactions && recentTransactions.length > 0 ? (
-                                recentTransactions.map((transaction) => {
-                                    const isIncome = transaction.type === 'income';
-                                    const bgColorClass = isIncome ? 'bg-green-100' : 'bg-red-100';
-                                    const textColorClass = isIncome ? 'text-green-600' : 'text-red-600';
-                                    const amountPrefix = isIncome ? '+' : '-';
+                        <div className="space-y-6">
+                            {/* Sección de Ingresos */}
+                            {incomeStats.length > 0 && (
+                                <div>
+                                    <h3 className="text-lg font-semibold text-gray-700 mb-4 flex items-center">
+                                        <span className="mr-2">💰</span>
+                                        Ingresos
+                                    </h3>
+                                    <div className="space-y-3">
+                                        {incomeStats.slice(0, 3).map((stat) => {
+                                            const colors = getTailwindColors(stat.categoryColor);
+                                            return (
+                                                <div key={stat.categoryId} className={`group p-4 bg-gradient-to-r ${colors.bg} rounded-2xl hover:shadow-lg transition-all duration-300`}>
+                                                    <div className="flex justify-between items-center">
+                                                        <div className="flex items-center space-x-2">
+                                                            <span className={`${colors.text} text-lg`}>{stat.categoryIcon}</span>
+                                                            <span className="font-semibold text-gray-900">{stat.categoryName}</span>
+                                                        </div>
+                                                        <span className={`text-lg font-bold ${colors.text}`}>+${Number(stat.totalAmount).toFixed(2)}</span>
+                                                    </div>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            )}
 
-                                    return (
-                                        <div key={transaction.id} className="group flex justify-between items-center p-4 bg-gradient-to-r from-gray-50 to-gray-100/50 rounded-2xl border border-gray-200/50 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
-                                            <div className="flex items-center space-x-3">
-                                                <div className={`w-8 h-8 ${bgColorClass} rounded-lg flex items-center justify-center`}>
-                                                    <span className={`${textColorClass} text-sm`}>
-                                                        {transaction.category?.icon || (isIncome ? '�' : '💸')}
-                                                    </span>
-                                                </div>
-                                                <div className="flex flex-col">
-                                                    <span className="font-medium text-gray-900">{transaction.description}</span>
-                                                    <span className="text-xs text-gray-500">{transaction.category?.name}</span>
-                                                </div>
-                                            </div>
-                                            <span className={`${textColorClass} font-bold text-lg`}>
-                                                {amountPrefix}${Number(transaction.amount).toFixed(2)}
-                                            </span>
+                            {/* Sección de Gastos */}
+                            {expenseStats.length > 0 && (
+                                <div>
+                                    <div className="flex justify-between items-center mb-4">
+                                        <h3 className="text-lg font-semibold text-gray-700 flex items-center">
+                                            <span className="mr-2">💸</span>
+                                            Gastos
+                                        </h3>
+                                        <div className="text-right">
+                                            <p className="text-sm text-gray-500">Total</p>
+                                            <p className="text-lg font-bold text-red-600">${totalExpenses.toFixed(2)}</p>
                                         </div>
-                                    );
-                                })
-                            ) : (
+                                    </div>
+                                    <div className="space-y-4">
+                                        {expenseStats.slice(0, 5).map((stat) => {
+                                            const colors = getTailwindColors(stat.categoryColor);
+                                            const statAmount = Number(stat.totalAmount);
+                                            const percentage = totalExpenses > 0 ? (statAmount / totalExpenses) * 100 : 0;
+                                            return (
+                                                <div key={stat.categoryId} className={`group p-4 bg-gradient-to-r ${colors.bg} rounded-2xl hover:shadow-lg transition-all duration-300`}>
+                                                    <div className="flex justify-between items-center mb-3">
+                                                        <div className="flex items-center space-x-2">
+                                                            <span className={`${colors.text} text-lg`}>{stat.categoryIcon}</span>
+                                                            <span className="font-semibold text-gray-900">{stat.categoryName}</span>
+                                                        </div>
+                                                        <span className={`text-lg font-bold ${colors.text}`}>${Number(stat.totalAmount).toFixed(2)}</span>
+                                                    </div>
+                                                    <div className={`w-full ${colors.progressBg} rounded-full h-3 shadow-inner`}>
+                                                        <div
+                                                            className={`bg-gradient-to-r ${colors.progressFill} h-3 rounded-full shadow-lg transition-all duration-500 hover:shadow-xl`}
+                                                            style={{ width: `${Math.min(percentage, 100)}%` }}
+                                                        ></div>
+                                                    </div>
+                                                    <div className={`mt-2 text-sm ${colors.text} font-medium`}>
+                                                        {percentage.toFixed(1)}% del total de gastos
+                                                    </div>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Mensaje si no hay datos */}
+                            {expenseStats.length === 0 && incomeStats.length === 0 && (
                                 <div className="text-center py-8">
-                                    <span className="text-6xl mb-4 block">�</span>
-                                    <p className="text-gray-500 text-lg">No hay transacciones recientes</p>
+                                    <span className="text-6xl mb-4 block">📊</span>
+                                    <p className="text-gray-500 text-lg">No hay transacciones este mes</p>
                                     <p className="text-gray-400 text-sm mt-2">¡Agrega tu primera transacción!</p>
                                 </div>
                             )}
                         </div>
                     )}
-                    <div className="mt-6">
+
+                    {/* Botones de acción */}
+                    <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <a
+                            href={user ? `/${user.username}/analysis` : "#"}
+                            className="bg-gradient-to-r from-purple-600 to-pink-600 text-white py-4 rounded-2xl font-semibold hover:from-purple-700 hover:to-pink-700 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-1 flex items-center justify-center space-x-2"
+                        >
+                            <span>📈</span>
+                            <span>Ver Análisis Detallado</span>
+                        </a>
                         <a
                             href={user ? `/${user.username}/transactions` : "#"}
-                            className="block w-full bg-gradient-to-r from-blue-600 to-cyan-600 text-white py-3 rounded-2xl font-semibold hover:from-blue-700 hover:to-cyan-700 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-1 text-center"
+                            className="bg-gradient-to-r from-blue-600 to-cyan-600 text-white py-4 rounded-2xl font-semibold hover:from-blue-700 hover:to-cyan-700 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-1 text-center flex items-center justify-center space-x-2"
                         >
-                            Ver Todas las Transacciones →
+                            <span>💳</span>
+                            <span>Ver Todas las Transacciones</span>
                         </a>
-                    </div>
-                </div>
-
-                {/* Sección de Ingresos */}
-                <div className="bg-white/70 backdrop-blur-md p-8 rounded-3xl shadow-xl border border-white/20 hover:shadow-2xl transition-all duration-300">
-                    <div className="flex items-center space-x-3 mb-6">
-                        <div className="w-10 h-10 bg-gradient-to-r from-emerald-500 to-green-600 rounded-xl flex items-center justify-center shadow-lg">
-                            <span className="text-lg">�</span>
-                        </div>
-                        <h2 className="text-2xl font-bold bg-gradient-to-r from-emerald-600 to-green-600 bg-clip-text text-transparent">
-                            Ingresos este Mes
-                        </h2>
-                    </div>
-
-                    {categoryStatsLoading ? (
-                        <div className="flex items-center justify-center py-8">
-                            <Loader />
-                        </div>
-                    ) : (
-                        <div className="space-y-4">
-                            {incomeStats.length > 0 ? (
-                                incomeStats.map((stat) => {
-                                    const colors = getTailwindColors(stat.categoryColor);
-                                    return (
-                                        <div key={stat.categoryId} className={`group p-4 bg-gradient-to-r ${colors.bg} rounded-2xl hover:shadow-lg transition-all duration-300`}>
-                                            <div className="flex justify-between items-center">
-                                                <div className="flex items-center space-x-2">
-                                                    <span className={`${colors.text} text-lg`}>{stat.categoryIcon}</span>
-                                                    <span className="font-semibold text-gray-900">{stat.categoryName}</span>
-                                                </div>
-                                                <span className={`text-lg font-bold ${colors.text}`}>+${Number(stat.totalAmount).toFixed(2)}</span>
-                                            </div>
-                                            <div className="mt-2 text-xs text-gray-500">
-                                                {stat.transactionCount} transacciones
-                                            </div>
-                                        </div>
-                                    );
-                                })
-                            ) : (
-                                <div className="text-center py-8">
-                                    <span className="text-6xl mb-4 block">💰</span>
-                                    <p className="text-gray-500 text-lg">No hay ingresos este mes</p>
-                                    <p className="text-gray-400 text-sm mt-2">¡Registra tus primeros ingresos!</p>
-                                </div>
-                            )}
-                        </div>
-                    )}
-
-                    <div className="mt-6">
-                        <button className="w-full bg-gradient-to-r from-emerald-600 to-green-600 text-white py-3 rounded-2xl font-semibold hover:from-emerald-700 hover:to-green-700 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-1">
-                            Ver Ingresos Detallados →
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            {/* Segunda fila con gastos */}
-            <div className="grid grid-cols-1 gap-8 mt-8">
-                {/* Sección de Gastos */}
-                <div className="bg-white/70 backdrop-blur-md p-8 rounded-3xl shadow-xl border border-white/20 hover:shadow-2xl transition-all duration-300">
-                    <div className="flex items-center space-x-3 mb-6">
-                        <div className="w-10 h-10 bg-gradient-to-r from-red-500 to-pink-600 rounded-xl flex items-center justify-center shadow-lg">
-                            <span className="text-lg">💸</span>
-                        </div>
-                        <h2 className="text-2xl font-bold bg-gradient-to-r from-red-600 to-pink-600 bg-clip-text text-transparent">
-                            Gastos este Mes
-                        </h2>
-                    </div>
-
-                    {categoryStatsLoading ? (
-                        <div className="flex items-center justify-center py-8">
-                            <Loader />
-                        </div>
-                    ) : (
-                        <div className="space-y-4">
-                            {expenseStats.length > 0 ? (
-                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                                    {expenseStats.map((stat) => {
-                                        const colors = getTailwindColors(stat.categoryColor);
-                                        const percentage = totalExpenses > 0 ? (Number(stat.totalAmount) / totalExpenses) * 100 : 0;
-                                        return (
-                                            <div key={stat.categoryId} className={`group p-4 bg-gradient-to-r ${colors.bg} rounded-2xl hover:shadow-lg transition-all duration-300`}>
-                                                <div className="flex justify-between items-center mb-3">
-                                                    <div className="flex items-center space-x-2">
-                                                        <span className={`${colors.text} text-lg`}>{stat.categoryIcon}</span>
-                                                        <span className="font-semibold text-gray-900 text-sm">{stat.categoryName}</span>
-                                                    </div>
-                                                </div>
-                                                <div className="mb-3">
-                                                    <span className={`text-xl font-bold ${colors.text}`}>${Number(stat.totalAmount).toFixed(2)}</span>
-                                                    <div className="text-xs text-gray-500 mt-1">{stat.transactionCount} transacciones</div>
-                                                </div>
-                                                <div className={`w-full ${colors.progressBg} rounded-full h-2 shadow-inner`}>
-                                                    <div
-                                                        className={`bg-gradient-to-r ${colors.progressFill} h-2 rounded-full shadow-lg transition-all duration-500 hover:shadow-xl`}
-                                                        style={{ width: `${Math.min(percentage, 100)}%` }}
-                                                    ></div>
-                                                </div>
-                                                <div className={`mt-2 text-xs ${colors.text} font-medium`}>
-                                                    {percentage.toFixed(1)}% del total
-                                                </div>
-                                            </div>
-                                        );
-                                    })}
-                                </div>
-                            ) : (
-                                <div className="text-center py-8">
-                                    <span className="text-6xl mb-4 block">�</span>
-                                    <p className="text-gray-500 text-lg">No hay gastos este mes</p>
-                                    <p className="text-gray-400 text-sm mt-2">¡Registra tus primeros gastos!</p>
-                                </div>
-                            )}
-                        </div>
-                    )}
-
-                    <div className="mt-6">
-                        <button className="w-full bg-gradient-to-r from-red-600 to-pink-600 text-white py-3 rounded-2xl font-semibold hover:from-red-700 hover:to-pink-700 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-1">
-                            Ver Gastos Detallados →
-                        </button>
                     </div>
                 </div>
             </div>

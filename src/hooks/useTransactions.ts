@@ -4,10 +4,12 @@ import api from '../api/client';
 interface Transaction {
     id: string;
     description: string;
-    amount: number;
+    amount: number | string; // Puede venir como string desde el backend
     type: 'income' | 'expense';
     category: {
         name: string;
+        icon?: string;
+        color?: string;
     };
     created_at: string;
 }
@@ -15,8 +17,8 @@ interface Transaction {
 interface TransactionsResponse {
     data: Transaction[];
     page: number;
-    limit: number;
     total: number;
+    lastPage: number;
 }
 
 export function useTransactions(pageSize = 20) {
@@ -28,8 +30,8 @@ export function useTransactions(pageSize = 20) {
             });
             return response.data as TransactionsResponse;
         },
-        getNextPageParam: (lastPage, pages) =>
-            lastPage.data.length === pageSize ? pages.length + 1 : undefined,
+        getNextPageParam: (lastPage) =>
+            lastPage.page < lastPage.lastPage ? lastPage.page + 1 : undefined,
         initialPageParam: 1,
     });
 }

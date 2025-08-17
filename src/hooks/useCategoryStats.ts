@@ -8,8 +8,8 @@ interface CategoryStats {
     categoryIcon: string;
     categoryColor: string;
     categoryType: 'income' | 'expense';
-    totalAmount: number;
-    transactionCount: number;
+    totalAmount: number | string; // Puede venir como string desde el backend
+    transactionCount: number | string; // Puede venir como string desde el backend
 }
 
 export function useCategoryStats(userId: string | undefined) {

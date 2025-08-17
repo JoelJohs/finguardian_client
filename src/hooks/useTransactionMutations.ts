@@ -20,7 +20,10 @@ export function useAddTransaction() {
         },
         onSuccess: () => {
             qc.invalidateQueries({ queryKey: ['transactions'] });
-            qc.invalidateQueries({ queryKey: ['summary'] });
+            qc.invalidateQueries({ queryKey: ['summary'] }); // Invalida todas las summaries
+            qc.invalidateQueries({ queryKey: ['categoryStats'] }); // Invalida todas las estadísticas de categoría
+            qc.invalidateQueries({ queryKey: ['recentTransactions'] });
+            qc.invalidateQueries({ queryKey: ['budgets'] }); // También invalidar presupuestos
             toast.success('Transacción agregada correctamente');
         },
         onError: (error: ApiErrorResponse) => {
@@ -39,7 +42,10 @@ export function useUpdateTransaction() {
         },
         onSuccess: () => {
             qc.invalidateQueries({ queryKey: ['transactions'] });
-            qc.invalidateQueries({ queryKey: ['summary'] });
+            qc.invalidateQueries({ queryKey: ['summary'] }); // Invalida todas las summaries
+            qc.invalidateQueries({ queryKey: ['categoryStats'] }); // Invalida todas las estadísticas de categoría
+            qc.invalidateQueries({ queryKey: ['recentTransactions'] });
+            qc.invalidateQueries({ queryKey: ['budgets'] }); // También invalidar presupuestos
             toast.success('Transacción actualizada correctamente');
         },
         onError: (error: ApiErrorResponse) => {
@@ -58,7 +64,10 @@ export function useDeleteTransaction() {
         },
         onSuccess: () => {
             qc.invalidateQueries({ queryKey: ['transactions'] });
-            qc.invalidateQueries({ queryKey: ['summary'] });
+            qc.invalidateQueries({ queryKey: ['summary'] }); // Invalida todas las summaries
+            qc.invalidateQueries({ queryKey: ['categoryStats'] }); // Invalida todas las estadísticas de categoría
+            qc.invalidateQueries({ queryKey: ['recentTransactions'] });
+            qc.invalidateQueries({ queryKey: ['budgets'] }); // También invalidar presupuestos
             toast.success('Transacción eliminada correctamente');
         },
         onError: (error: ApiErrorResponse) => {

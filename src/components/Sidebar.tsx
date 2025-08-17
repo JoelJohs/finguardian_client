@@ -89,13 +89,24 @@ export default function Sidebar({ open }: { open: boolean; setOpen: (b: boolean)
                         </li>
                         <li>
                             <a
-                                href="#"
+                                href={user ? `/${user.username}/budgets` : "#"}
                                 className="group flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-700 hover:bg-gradient-to-r hover:from-indigo-50 hover:to-purple-50 hover:text-indigo-600 transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5 border border-transparent hover:border-indigo-100"
                             >
                                 <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-cyan-600 rounded-lg flex items-center justify-center text-white shadow-sm group-hover:shadow-md group-hover:scale-110 transition-all duration-300">
                                     <span className="text-sm">📈</span>
                                 </div>
                                 <span className="text-sm font-semibold group-hover:font-bold transition-all duration-300">Presupuestos</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a
+                                href={user ? `/${user.username}/analysis` : "#"}
+                                className="group flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-700 hover:bg-gradient-to-r hover:from-indigo-50 hover:to-purple-50 hover:text-indigo-600 transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5 border border-transparent hover:border-indigo-100"
+                            >
+                                <div className="w-8 h-8 bg-gradient-to-r from-purple-500 to-pink-600 rounded-lg flex items-center justify-center text-white shadow-sm group-hover:shadow-md group-hover:scale-110 transition-all duration-300">
+                                    <span className="text-sm">🤖</span>
+                                </div>
+                                <span className="text-sm font-semibold group-hover:font-bold transition-all duration-300">Análisis IA</span>
                             </a>
                         </li>
                         <li>

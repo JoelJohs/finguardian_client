@@ -1,4 +1,5 @@
 import { useForm } from 'react-hook-form';
+import { useEffect } from 'react';
 import { useAddTransaction, useUpdateTransaction } from '../hooks/useTransactionMutations';
 import { useCategories } from '../hooks/useCategories';
 import type { CreateTransactionDTO, Transaction, Category } from '../types/transaction';
@@ -11,7 +12,7 @@ interface Props {
 }
 
 export default function TransactionModal({ isOpen, onClose, transaction }: Props) {
-    const { register, handleSubmit, reset, formState: { errors } } = useForm<CreateTransactionDTO>({
+    const { register, handleSubmit, reset, watch, setValue, formState: { errors } } = useForm<CreateTransactionDTO>({
         defaultValues: transaction ? {
             description: transaction.description,
             amount: transaction.amount,
@@ -24,8 +25,23 @@ export default function TransactionModal({ isOpen, onClose, transaction }: Props
     const { mutate: addTransaction, isPending: isAdding } = useAddTransaction();
     const { mutate: updateTransaction, isPending: isUpdating } = useUpdateTransaction();
 
+    // Observar el tipo seleccionado para filtrar categorías
+    const selectedType = watch('type');
+
     const isPending = isAdding || isUpdating;
     const isEditing = !!transaction;
+
+    // Filtrar categorías según el tipo seleccionado
+    const filteredCategories = selectedType
+        ? (categories as Category[])?.filter(category => category.type === selectedType)
+        : [];
+
+    // Resetear categoría cuando cambie el tipo
+    useEffect(() => {
+        if (selectedType && !isEditing) {
+            setValue('categoryId', '');
+        }
+    }, [selectedType, setValue, isEditing]);
 
     const onSubmit = (data: CreateTransactionDTO) => {
         if (isEditing) {
@@ -130,8 +146,10 @@ export default function TransactionModal({ isOpen, onClose, transaction }: Props
                                 {...register('categoryId', { required: 'Selecciona una categoría' })}
                                 className="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 bg-gray-50 focus:bg-white"
                             >
-                                <option value="">Seleccionar categoría</option>
-                                {(categories as Category[])?.map((category) => (
+                                <option value="">
+                                    {selectedType ? 'Seleccionar categoría' : 'Primero selecciona un tipo'}
+                                </option>
+                                {filteredCategories?.map((category) => (
                                     <option key={category.id} value={category.id}>
                                         {category.icon} {category.name}
                                     </option>
@@ -140,6 +158,11 @@ export default function TransactionModal({ isOpen, onClose, transaction }: Props
                         )}
                         {errors.categoryId && (
                             <p className="text-red-500 text-sm mt-1">{errors.categoryId.message}</p>
+                        )}
+                        {selectedType && filteredCategories?.length === 0 && !categoriesLoading && (
+                            <p className="text-amber-600 text-sm mt-1">
+                                No hay categorías disponibles para {selectedType === 'expense' ? 'gastos' : 'ingresos'}
+                            </p>
                         )}
                     </div>
 
