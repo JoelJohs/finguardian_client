@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useSavingsGoals, useSavingsStats } from '../hooks/useSavingsGoals';
-import { useDashboardSummary } from '../hooks/useDashboard';
 import { Loader } from '../components/Loader';
 import SavingsGoalCard from '../components/SavingsGoalCard';
 import CreateSavingsGoalModal from '../components/CreateSavingsGoalModal';
@@ -8,7 +7,6 @@ import CreateSavingsGoalModal from '../components/CreateSavingsGoalModal';
 export default function SavingsPage() {
     const { data: savingsGoals, isLoading, error } = useSavingsGoals();
     const { data: stats, isLoading: statsLoading } = useSavingsStats();
-    const { data: dashboardData } = useDashboardSummary('month');
     const [showCreateForm, setShowCreateForm] = useState(false);
 
     if (isLoading || statsLoading) {
@@ -17,26 +15,6 @@ export default function SavingsPage() {
                 <Loader />
             </div>
         );
-    }
-
-    // Debug temporal para verificar datos
-    if (stats && dashboardData) {
-        console.log('📊 Comparación de datos:', {
-            savingsStats: {
-                totalBalance: stats.totalBalance,
-                totalSaved: stats.totalSaved,
-                availableToSpend: stats.availableToSpend,
-            },
-            dashboardData: {
-                totalIncomeMonth: dashboardData.summary.income,
-                totalExpenseMonth: dashboardData.summary.expense,
-                balanceMonth: dashboardData.summary.balance,
-            },
-            difference: {
-                // El balance total debería ser mucho mayor que el balance del mes
-                balanceDiff: stats.totalBalance - dashboardData.summary.balance
-            }
-        });
     }
 
     if (error) {
@@ -103,7 +81,7 @@ export default function SavingsPage() {
                         <div className="bg-white/80 backdrop-blur-md rounded-2xl p-6 shadow-lg border border-white/20">
                             <div className="text-center">
                                 <div className="text-2xl font-bold text-purple-600">
-                                    ${stats.totalSaved.toLocaleString()}
+                                    ${stats.totalSaved.toFixed(2)}
                                 </div>
                                 <div className="text-sm text-gray-600 mt-1">💰 Total Ahorrado</div>
                             </div>
@@ -112,7 +90,7 @@ export default function SavingsPage() {
                         <div className="bg-white/80 backdrop-blur-md rounded-2xl p-6 shadow-lg border border-white/20">
                             <div className="text-center">
                                 <div className="text-2xl font-bold text-orange-600">
-                                    ${stats.totalTargetAmount.toLocaleString()}
+                                    ${stats.totalTargetAmount.toFixed(2)}
                                 </div>
                                 <div className="text-sm text-gray-600 mt-1">🎯 Meta Total</div>
                             </div>
@@ -121,7 +99,7 @@ export default function SavingsPage() {
                         <div className="bg-white/80 backdrop-blur-md rounded-2xl p-6 shadow-lg border border-white/20">
                             <div className="text-center">
                                 <div className="text-2xl font-bold text-gray-700">
-                                    ${stats.totalBalance.toLocaleString()}
+                                    ${stats.totalBalance.toFixed(2)}
                                 </div>
                                 <div className="text-sm text-gray-600 mt-1">💳 Balance Total</div>
                             </div>
@@ -130,34 +108,10 @@ export default function SavingsPage() {
                         <div className="bg-white/80 backdrop-blur-md rounded-2xl p-6 shadow-lg border border-white/20">
                             <div className="text-center">
                                 <div className={`text-2xl font-bold ${stats.availableToSpend >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                                    ${stats.availableToSpend.toLocaleString()}
+                                    ${stats.availableToSpend.toFixed(2)}
                                 </div>
                                 <div className="text-sm text-gray-600 mt-1">💸 Disponible</div>
                             </div>
-                        </div>
-                    </div>
-                )}
-
-                {/* Debug card temporal */}
-                {stats && dashboardData && (
-                    <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-4 mb-6">
-                        <h3 className="text-lg font-bold text-yellow-800 mb-3">🔍 Debug - Comparación de Balances</h3>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-                            <div className="bg-white p-3 rounded-lg">
-                                <h4 className="font-semibold text-blue-700 mb-2">Savings API</h4>
-                                <p><strong>Balance Total:</strong> ${stats.totalBalance.toLocaleString()}</p>
-                                <p><strong>Total Ahorrado:</strong> ${stats.totalSaved.toLocaleString()}</p>
-                                <p><strong>Disponible:</strong> ${stats.availableToSpend.toLocaleString()}</p>
-                            </div>
-                            <div className="bg-white p-3 rounded-lg">
-                                <h4 className="font-semibold text-green-700 mb-2">Dashboard API (Este Mes)</h4>
-                                <p><strong>Ingresos:</strong> ${dashboardData.summary.income.toLocaleString()}</p>
-                                <p><strong>Gastos:</strong> ${dashboardData.summary.expense.toLocaleString()}</p>
-                                <p><strong>Balance Mes:</strong> ${dashboardData.summary.balance.toLocaleString()}</p>
-                            </div>
-                        </div>
-                        <div className="mt-3 text-xs text-yellow-700">
-                            <strong>Nota:</strong> El "Balance Total" incluye TODAS las transacciones históricas. El "Balance Mes" solo incluye este mes.
                         </div>
                     </div>
                 )}

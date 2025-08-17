@@ -145,7 +145,7 @@ export function ProgressCircle({
                     {Math.round(animatedPercentage)}%
                 </span>
                 <span className="text-xs text-gray-500 mt-1 text-center px-2">
-                    ${current.toLocaleString()} / ${target.toLocaleString()}
+                    ${current.toFixed(2)} / ${target.toFixed(2)}
                 </span>
             </div>
 

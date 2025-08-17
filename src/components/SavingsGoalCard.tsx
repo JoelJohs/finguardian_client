@@ -81,11 +81,11 @@ export default function SavingsGoalCard({ goal }: SavingsGoalCardProps) {
                     {!isCompleted && (
                         <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-3 border border-blue-100">
                             <p className="text-sm font-medium text-blue-800">
-                                ${remaining.toLocaleString()} restantes
+                                ${remaining.toFixed(2)} restantes
                             </p>
                             {daysRemaining > 0 && (
                                 <p className="text-xs text-blue-600">
-                                    ~${Math.ceil(remaining / daysRemaining).toLocaleString()} por día
+                                    ~${Math.ceil(remaining / daysRemaining).toFixed(2)} por día
                                 </p>
                             )}
                         </div>
