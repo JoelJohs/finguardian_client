@@ -4,6 +4,7 @@ import Login from "./pages/Login";
 import RegisterPage from "./pages/Register";
 import UserLayout from "./components/UserLayout";
 import Dashboard from "./pages/Dashboard";
+import Transactions from "./pages/Transactions";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 const router = createBrowserRouter([
@@ -34,6 +35,10 @@ const router = createBrowserRouter([
             {
                 path: "",
                 element: <Dashboard />
+            },
+            {
+                path: "transactions",
+                element: <Transactions />
             },
             // Aquí puedes agregar más rutas del usuario como:
             // {
