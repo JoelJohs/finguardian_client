@@ -6,6 +6,7 @@ import UserLayout from "./components/UserLayout";
 import Dashboard from "./pages/Dashboard";
 import Transactions from "./pages/Transactions";
 import Budgets from "./pages/Budgets";
+import Savings from "./pages/Savings";
 import CategoryAnalysis from "./pages/CategoryAnalysis";
 import ProtectedRoute from "./components/ProtectedRoute";
 
@@ -45,6 +46,10 @@ const router = createBrowserRouter([
             {
                 path: "budgets",
                 element: <Budgets />
+            },
+            {
+                path: "savings",
+                element: <Savings />
             },
             {
                 path: "analysis",
