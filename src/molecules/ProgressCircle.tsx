@@ -18,7 +18,11 @@ export function ProgressCircle({
     animated = true
 }: ProgressCircleProps) {
     const [animatedPercentage, setAnimatedPercentage] = useState(0);
-    const actualPercentage = target > 0 ? Math.min((current / target) * 100, 100) : 0;
+
+    // Convertir a números para asegurar las operaciones matemáticas
+    const currentNum = Number(current);
+    const targetNum = Number(target);
+    const actualPercentage = targetNum > 0 ? Math.min((currentNum / targetNum) * 100, 100) : 0;
 
     const radius = (size - strokeWidth) / 2;
     const circumference = 2 * Math.PI * radius;
@@ -145,7 +149,7 @@ export function ProgressCircle({
                     {Math.round(animatedPercentage)}%
                 </span>
                 <span className="text-xs text-gray-500 mt-1 text-center px-2">
-                    ${current.toFixed(2)} / ${target.toFixed(2)}
+                    ${currentNum.toFixed(2)} / ${targetNum.toFixed(2)}
                 </span>
             </div>
 

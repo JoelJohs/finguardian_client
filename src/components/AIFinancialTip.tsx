@@ -99,7 +99,7 @@ Responde SOLO con el consejo, sin explicaciones adicionales.
                             content: prompt
                         }
                     ],
-                    max_completion_tokens: 100,
+                    max_completion_tokens: 200,
                     temperature: 0.6,
                 })
             });

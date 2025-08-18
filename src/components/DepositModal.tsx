@@ -21,29 +21,29 @@ export default function DepositModal({ goal, type, isOpen, onClose }: DepositMod
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
-        const numAmount = parseFloat(amount);
+        const numAmount = Number(amount);
         if (isNaN(numAmount) || numAmount <= 0) {
             toast.error('Por favor ingresa un monto válido');
             return;
         }
 
-        if (type === 'withdraw' && numAmount > goal.current_amount) {
+        if (type === 'withdraw' && numAmount > Number(goal.current_amount)) {
             toast.error('No puedes retirar más dinero del que tienes ahorrado');
             return;
         }
 
         if (type === 'deposit' && stats) {
             // Calcular dinero disponible para esta meta específica
-            const availableForThisGoal = stats.availableToSpend + goal.current_amount;
+            const availableForThisGoal = Number(stats.availableToSpend) + Number(goal.current_amount);
             if (numAmount > availableForThisGoal) {
-                toast.error(`No tienes suficiente dinero disponible. Disponible: $${availableForThisGoal.toLocaleString()}`);
+                toast.error(`No tienes suficiente dinero disponible. Disponible: $${availableForThisGoal.toFixed(2)}`);
                 return;
             }
 
             // Verificar que no exceda la meta
-            const remaining = goal.target_amount - goal.current_amount;
+            const remaining = Number(goal.target_amount) - Number(goal.current_amount);
             if (numAmount > remaining) {
-                toast.error(`Solo puedes depositar $${remaining.toLocaleString()} más para completar esta meta`);
+                toast.error(`Solo puedes depositar $${remaining.toFixed(2)} más para completar esta meta`);
                 return;
             }
         }
@@ -67,14 +67,14 @@ export default function DepositModal({ goal, type, isOpen, onClose }: DepositMod
         }
     };
 
-    const maxWithdraw = goal.current_amount;
+    const maxWithdraw = Number(goal.current_amount);
     const maxDeposit = stats ? Math.min(
-        goal.target_amount - goal.current_amount,
-        stats.availableToSpend + goal.current_amount
-    ) : goal.target_amount - goal.current_amount;
+        Number(goal.target_amount) - Number(goal.current_amount),
+        Number(stats.availableToSpend) + Number(goal.current_amount)
+    ) : Number(goal.target_amount) - Number(goal.current_amount);
 
     const wouldComplete = type === 'deposit' &&
-        goal.current_amount + parseFloat(amount || '0') >= goal.target_amount;
+        Number(goal.current_amount) + Number(amount || '0') >= Number(goal.target_amount);
 
     return (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 animate-in fade-in duration-200">
@@ -104,20 +104,20 @@ export default function DepositModal({ goal, type, isOpen, onClose }: DepositMod
                     <div className="flex justify-between items-center text-sm">
                         <span className="text-gray-600">Saldo actual:</span>
                         <span className="font-bold text-gray-900">
-                            ${goal.current_amount.toLocaleString()}
+                            ${Number(goal.current_amount).toFixed(2)}
                         </span>
                     </div>
                     <div className="flex justify-between items-center text-sm mt-2">
                         <span className="text-gray-600">Meta objetivo:</span>
                         <span className="font-bold text-gray-900">
-                            ${goal.target_amount.toLocaleString()}
+                            ${Number(goal.target_amount).toFixed(2)}
                         </span>
                     </div>
                     {type === 'deposit' && stats && (
                         <div className="flex justify-between items-center text-sm mt-2">
                             <span className="text-gray-600">Disponible para ahorrar:</span>
                             <span className="font-bold text-green-600">
-                                ${(stats.availableToSpend + goal.current_amount).toLocaleString()}
+                                ${(Number(stats.availableToSpend) + Number(goal.current_amount)).toFixed(2)}
                             </span>
                         </div>
                     )}
@@ -125,7 +125,7 @@ export default function DepositModal({ goal, type, isOpen, onClose }: DepositMod
                         <div className="flex justify-between items-center text-sm mt-2">
                             <span className="text-gray-600">Máximo a retirar:</span>
                             <span className="font-bold text-orange-600">
-                                ${goal.current_amount.toLocaleString()}
+                                ${Number(goal.current_amount).toFixed(2)}
                             </span>
                         </div>
                     )}
@@ -219,11 +219,11 @@ export default function DepositModal({ goal, type, isOpen, onClose }: DepositMod
 
                         {type === 'withdraw' ? (
                             <p className="text-xs text-gray-500 mt-2">
-                                Máximo disponible: ${maxWithdraw.toLocaleString()}
+                                Máximo disponible: ${maxWithdraw.toFixed(2)}
                             </p>
                         ) : (
                             <p className="text-xs text-gray-500 mt-2">
-                                Máximo para esta meta: ${maxDeposit.toLocaleString()}
+                                Máximo para esta meta: ${maxDeposit.toFixed(2)}
                             </p>
                         )}
                     </div>
@@ -237,9 +237,9 @@ export default function DepositModal({ goal, type, isOpen, onClose }: DepositMod
                                     <span>Nuevo saldo:</span>
                                     <span className="font-bold">
                                         ${(type === 'deposit'
-                                            ? goal.current_amount + parseFloat(amount)
-                                            : goal.current_amount - parseFloat(amount)
-                                        ).toLocaleString()}
+                                            ? Number(goal.current_amount) + Number(amount)
+                                            : Number(goal.current_amount) - Number(amount)
+                                        ).toFixed(2)}
                                     </span>
                                 </div>
                                 {wouldComplete && (

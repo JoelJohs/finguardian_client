@@ -8,6 +8,7 @@ import Transactions from "./pages/Transactions";
 import Budgets from "./pages/Budgets";
 import Savings from "./pages/Savings";
 import CategoryAnalysis from "./pages/CategoryAnalysis";
+import Reports from "./pages/Reports";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 const router = createBrowserRouter([
@@ -54,6 +55,10 @@ const router = createBrowserRouter([
             {
                 path: "analysis",
                 element: <CategoryAnalysis />
+            },
+            {
+                path: "reports",
+                element: <Reports />
             },
             // Aquí puedes agregar más rutas del usuario como:
             // {

@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { ProgressCircle } from '../molecules/ProgressCircle';
 import DepositModal from './DepositModal';
+import SavingsRecommendationCard from './SavingsRecommendationCard';
+import { useSavingsGoalMutations } from '../hooks/useSavingsGoals';
 import type { SavingsGoal } from '../hooks/useSavingsGoals';
 
 interface SavingsGoalCardProps {
@@ -10,10 +12,32 @@ interface SavingsGoalCardProps {
 export default function SavingsGoalCard({ goal }: SavingsGoalCardProps) {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [modalType, setModalType] = useState<'deposit' | 'withdraw'>('deposit');
+    const [showOptionsMenu, setShowOptionsMenu] = useState(false);
 
-    const remaining = goal.target_amount - goal.current_amount;
-    const percentage = goal.target_amount > 0 ? (goal.current_amount / goal.target_amount) * 100 : 0;
-    const isCompleted = goal.completedAt || goal.current_amount >= goal.target_amount;
+    const { markAsUsed, deleteAndRefund } = useSavingsGoalMutations();
+    const optionsMenuRef = useRef<HTMLDivElement>(null);
+
+    // Click outside handler for options menu
+    useEffect(() => {
+        function handleClickOutside(event: MouseEvent) {
+            if (optionsMenuRef.current && !optionsMenuRef.current.contains(event.target as Node)) {
+                setShowOptionsMenu(false);
+            }
+        }
+
+        if (showOptionsMenu) {
+            document.addEventListener('mousedown', handleClickOutside);
+            return () => document.removeEventListener('mousedown', handleClickOutside);
+        }
+    }, [showOptionsMenu]);
+
+    // Convertir a números para asegurar las operaciones matemáticas
+    const currentAmount = Number(goal.current_amount);
+    const targetAmount = Number(goal.target_amount);
+
+    const remaining = targetAmount - currentAmount;
+    const percentage = targetAmount > 0 ? (currentAmount / targetAmount) * 100 : 0;
+    const isCompleted = goal.completedAt || currentAmount >= targetAmount;
 
     // Calcular días restantes hasta la fecha límite
     const deadline = new Date(goal.deadline);
@@ -34,6 +58,24 @@ export default function SavingsGoalCard({ goal }: SavingsGoalCardProps) {
         setIsModalOpen(false);
     };
 
+    const handleToggleOptions = () => {
+        setShowOptionsMenu(!showOptionsMenu);
+    };
+
+    const handleMarkAsUsed = () => {
+        if (window.confirm('¿Estás seguro de marcar esta meta como utilizada? Esto registrará un gasto por el monto ahorrado.')) {
+            markAsUsed.mutate(goal.id);
+        }
+        setShowOptionsMenu(false);
+    };
+
+    const handleDeleteAndRefund = () => {
+        if (window.confirm('¿Estás seguro de eliminar esta meta? El dinero ahorrado volverá a estar disponible.')) {
+            deleteAndRefund.mutate(goal.id);
+        }
+        setShowOptionsMenu(false);
+    };
+
     return (
         <>
             <div className="bg-white rounded-xl shadow-sm border p-6 hover:shadow-lg hover:scale-105 transition-all duration-300 transform">
@@ -41,34 +83,66 @@ export default function SavingsGoalCard({ goal }: SavingsGoalCardProps) {
                 <div className="flex items-start justify-between mb-4">
                     <div>
                         <h3 className="text-lg font-bold text-gray-900 mb-1">{goal.name}</h3>
-                        {daysRemaining > 0 ? (
-                            <p className="text-sm text-gray-600">
-                                {daysRemaining} días restantes
-                            </p>
-                        ) : daysRemaining === 0 ? (
-                            <p className="text-sm text-orange-600 font-medium">
-                                ¡Vence hoy!
-                            </p>
-                        ) : (
-                            <p className="text-sm text-red-600 font-medium">
-                                Venció hace {Math.abs(daysRemaining)} días
-                            </p>
-                        )}
                     </div>
 
-                    {isCompleted && (
-                        <div className="bg-green-100 text-green-800 text-xs font-medium px-2 py-1 rounded-full animate-pulse">
-                            ¡Completado!
+                    <div className="flex items-center gap-2">
+                        {isCompleted && (
+                            <div className="bg-green-100 text-green-800 text-xs font-medium px-2 py-1 rounded-full animate-pulse">
+                                ¡Completado!
+                            </div>
+                        )}
+
+                        <div className="relative" ref={optionsMenuRef}>
+                            <button
+                                onClick={handleToggleOptions}
+                                className="p-1.5 rounded-full hover:bg-gray-100 transition-colors"
+                            >
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-gray-500">
+                                    <circle cx="12" cy="12" r="1" />
+                                    <circle cx="12" cy="5" r="1" />
+                                    <circle cx="12" cy="19" r="1" />
+                                </svg>
+                            </button>
+
+                            {showOptionsMenu && (
+                                <div className="absolute right-0 mt-1 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-10">
+                                    <div className="py-1">
+                                        <button
+                                            onClick={handleMarkAsUsed}
+                                            className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2"
+                                        >
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-green-600">
+                                                <path d="m9 12 2 2 4-4" />
+                                                <circle cx="12" cy="12" r="9" />
+                                            </svg>
+                                            Marcar como utilizado
+                                        </button>
+                                        <button
+                                            onClick={handleDeleteAndRefund}
+                                            className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 flex items-center gap-2"
+                                        >
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                                <path d="m3 6 3 0" />
+                                                <path d="m19 6-3 0" />
+                                                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                                                <rect width="12" height="12" x="6" y="8" rx="2" />
+                                                <path d="m10 12 4 0" />
+                                            </svg>
+                                            Eliminar y liberar dinero
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
                         </div>
-                    )}
+                    </div>
                 </div>
 
                 {/* Progress Circle with Animation */}
                 <div className="flex justify-center mb-4">
                     <div className="transform hover:scale-110 transition-transform duration-300">
                         <ProgressCircle
-                            current={goal.current_amount}
-                            target={goal.target_amount}
+                            current={currentAmount}
+                            target={targetAmount}
                             size={100}
                             strokeWidth={6}
                             animated={true}
@@ -79,16 +153,21 @@ export default function SavingsGoalCard({ goal }: SavingsGoalCardProps) {
                 {/* Información adicional */}
                 <div className="space-y-3">
                     {!isCompleted && (
-                        <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-3 border border-blue-100">
-                            <p className="text-sm font-medium text-blue-800">
-                                ${remaining.toFixed(2)} restantes
-                            </p>
-                            {daysRemaining > 0 && (
-                                <p className="text-xs text-blue-600">
-                                    ~${Math.ceil(remaining / daysRemaining).toFixed(2)} por día
+                        <>
+                            <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-3 border border-blue-100">
+                                <p className="text-sm font-medium text-blue-800">
+                                    ${remaining.toFixed(2)} restantes
                                 </p>
-                            )}
-                        </div>
+                                {daysRemaining > 0 && (
+                                    <p className="text-xs text-blue-600">
+                                        ~${Math.ceil(remaining / daysRemaining).toFixed(2)} por día
+                                    </p>
+                                )}
+                            </div>
+
+                            {/* Recomendación de ahorro */}
+                            <SavingsRecommendationCard goal={goal} />
+                        </>
                     )}
 
                     <div className="flex justify-between items-center text-sm hover:bg-gray-50 p-2 rounded transition-colors">

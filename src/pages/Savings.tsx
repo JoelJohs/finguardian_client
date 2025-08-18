@@ -2,12 +2,17 @@ import { useState } from 'react';
 import { useSavingsGoals, useSavingsStats } from '../hooks/useSavingsGoals';
 import { Loader } from '../components/Loader';
 import SavingsGoalCard from '../components/SavingsGoalCard';
+import CompletedSavingsCard from '../components/CompletedSavingsCard';
 import CreateSavingsGoalModal from '../components/CreateSavingsGoalModal';
 
 export default function SavingsPage() {
     const { data: savingsGoals, isLoading, error } = useSavingsGoals();
     const { data: stats, isLoading: statsLoading } = useSavingsStats();
     const [showCreateForm, setShowCreateForm] = useState(false);
+
+    // Separar metas activas y completadas (excluyendo las eliminadas)
+    const activeGoals = savingsGoals?.filter(goal => !goal.completedAt && !goal.isDeleted) || [];
+    const completedGoals = savingsGoals?.filter(goal => goal.completedAt && !goal.isDeleted) || [];
 
     if (isLoading || statsLoading) {
         return (
@@ -81,7 +86,7 @@ export default function SavingsPage() {
                         <div className="bg-white/80 backdrop-blur-md rounded-2xl p-6 shadow-lg border border-white/20">
                             <div className="text-center">
                                 <div className="text-2xl font-bold text-purple-600">
-                                    ${stats.totalSaved.toFixed(2)}
+                                    ${Number(stats.totalSaved).toFixed(2)}
                                 </div>
                                 <div className="text-sm text-gray-600 mt-1">💰 Total Ahorrado</div>
                             </div>
@@ -90,7 +95,7 @@ export default function SavingsPage() {
                         <div className="bg-white/80 backdrop-blur-md rounded-2xl p-6 shadow-lg border border-white/20">
                             <div className="text-center">
                                 <div className="text-2xl font-bold text-orange-600">
-                                    ${stats.totalTargetAmount.toFixed(2)}
+                                    ${Number(stats.totalTargetAmount).toFixed(2)}
                                 </div>
                                 <div className="text-sm text-gray-600 mt-1">🎯 Meta Total</div>
                             </div>
@@ -99,7 +104,7 @@ export default function SavingsPage() {
                         <div className="bg-white/80 backdrop-blur-md rounded-2xl p-6 shadow-lg border border-white/20">
                             <div className="text-center">
                                 <div className="text-2xl font-bold text-gray-700">
-                                    ${stats.totalBalance.toFixed(2)}
+                                    ${Number(stats.totalBalance).toFixed(2)}
                                 </div>
                                 <div className="text-sm text-gray-600 mt-1">💳 Balance Total</div>
                             </div>
@@ -107,8 +112,8 @@ export default function SavingsPage() {
 
                         <div className="bg-white/80 backdrop-blur-md rounded-2xl p-6 shadow-lg border border-white/20">
                             <div className="text-center">
-                                <div className={`text-2xl font-bold ${stats.availableToSpend >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                                    ${stats.availableToSpend.toFixed(2)}
+                                <div className={`text-2xl font-bold ${Number(stats.availableToSpend) >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                                    ${Number(stats.availableToSpend).toFixed(2)}
                                 </div>
                                 <div className="text-sm text-gray-600 mt-1">💸 Disponible</div>
                             </div>
@@ -116,17 +121,35 @@ export default function SavingsPage() {
                     </div>
                 )}
 
-                {/* Lista de metas */}
-                {savingsGoals && savingsGoals.length > 0 ? (
+                {/* Metas Activas */}
+                {activeGoals && activeGoals.length > 0 && (
                     <div className="space-y-6">
-                        <h2 className="text-2xl font-bold text-gray-900">Mis Metas</h2>
+                        <h2 className="text-2xl font-bold text-gray-900">Metas Activas</h2>
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                            {savingsGoals.map((goal) => (
+                            {activeGoals.map((goal) => (
                                 <SavingsGoalCard key={goal.id} goal={goal} />
                             ))}
                         </div>
                     </div>
-                ) : (
+                )}
+
+                {/* Metas Completadas */}
+                {completedGoals && completedGoals.length > 0 && (
+                    <div className="space-y-6">
+                        <h2 className="text-2xl font-bold text-gray-900 flex items-center">
+                            <span className="mr-2">🏆</span>
+                            Metas Completadas
+                        </h2>
+                        <div className="space-y-4">
+                            {completedGoals.map((goal) => (
+                                <CompletedSavingsCard key={goal.id} goal={goal} />
+                            ))}
+                        </div>
+                    </div>
+                )}
+
+                {/* Mensaje cuando no hay metas */}
+                {(!activeGoals || activeGoals.length === 0) && (!completedGoals || completedGoals.length === 0) && (
                     <div className="text-center py-12 bg-white/70 backdrop-blur-md rounded-3xl shadow-xl">
                         <div className="text-6xl mb-4">🎯</div>
                         <h3 className="text-2xl font-bold text-gray-900 mb-3">

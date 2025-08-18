@@ -6,6 +6,7 @@ import { useCategoryStats } from "../hooks/useCategoryStats";
 import { Loader } from "../components/Loader";
 import TransactionModal from "../components/TransactionModal";
 import FAB from "../components/FAB";
+import GeneralFinancialTipsCard from "../components/GeneralFinancialTipsCard";
 
 const Dashboard = () => {
     const { user } = useAuth();
@@ -268,6 +269,11 @@ const Dashboard = () => {
                             )}
                         </div>
                     )}
+
+                    {/* Consejo Financiero con IA */}
+                    <div className="mt-8">
+                        <GeneralFinancialTipsCard />
+                    </div>
 
                     {/* Botones de acción */}
                     <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4">
