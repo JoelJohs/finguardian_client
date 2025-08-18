@@ -1,9 +1,7 @@
 import { useState } from 'react';
 import DateRangeSelector from '../components/DateRangeSelector';
 import ExportReportsCard from '../components/ExportReportsCard';
-import TrendsChartCard from '../components/TrendsChartCard';
-import AIAnalysisCard from '../components/AIAnalysisCard';
-import { useTestConnection, useReportsTest } from '../hooks/useReports';
+import PDFAnalysisCard from '../components/PDFAnalysisCard';
 
 export default function Reports() {
     // Configurar fechas por defecto (últimos 30 días)
@@ -13,10 +11,6 @@ export default function Reports() {
 
     const [startDate, setStartDate] = useState(thirtyDaysAgo.toISOString().split('T')[0]);
     const [endDate, setEndDate] = useState(today.toISOString().split('T')[0]);
-
-    // Hook de prueba para debug
-    const { data: testData, refetch: testConnection, isLoading: testLoading } = useTestConnection();
-    const { data: reportsTestData, refetch: testReports, isLoading: reportsTestLoading } = useReportsTest();
 
     const handleQuickSelect = (days: number) => {
         const end = new Date();
@@ -32,44 +26,12 @@ export default function Reports() {
             <div className="max-w-7xl mx-auto">
                 {/* Header */}
                 <div className="mb-8">
-                    <div className="flex justify-between items-start">
-                        <div>
-                            <h1 className="text-3xl font-bold text-gray-900 mb-2">📊 Centro de Reportes</h1>
-                            <p className="text-gray-600">
-                                Analiza tus patrones financieros, genera reportes detallados y obtén insights inteligentes
-                                sobre tus hábitos de gasto e inversión.
-                            </p>
-                        </div>
-
-                        {/* Botones de debug */}
-                        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 space-y-2">
-                            <div className="flex gap-2">
-                                <button
-                                    onClick={() => testConnection()}
-                                    disabled={testLoading}
-                                    className="px-3 py-1 bg-yellow-600 text-white rounded text-sm hover:bg-yellow-700 disabled:opacity-50"
-                                >
-                                    {testLoading ? '⏳' : '🧪'} Test Conexión
-                                </button>
-                                <button
-                                    onClick={() => testReports()}
-                                    disabled={reportsTestLoading}
-                                    className="px-3 py-1 bg-blue-600 text-white rounded text-sm hover:bg-blue-700 disabled:opacity-50"
-                                >
-                                    {reportsTestLoading ? '⏳' : '📊'} Test Reportes
-                                </button>
-                            </div>
-                            {testData && (
-                                <div className="text-xs text-green-600">
-                                    ✅ Conexión: {testData.transactionCount} transacciones encontradas
-                                </div>
-                            )}
-                            {reportsTestData && (
-                                <div className="text-xs text-green-600">
-                                    ✅ Reportes: {reportsTestData.transactionCount} transacciones, userId: {reportsTestData.userId}
-                                </div>
-                            )}
-                        </div>
+                    <div>
+                        <h1 className="text-3xl font-bold text-gray-900 mb-2">📊 Centro de Reportes</h1>
+                        <p className="text-gray-600">
+                            Analiza tus patrones financieros, genera reportes detallados y obtén insights inteligentes
+                            sobre tus hábitos de gasto e inversión.
+                        </p>
                     </div>
                 </div>
 
@@ -86,19 +48,14 @@ export default function Reports() {
 
                 {/* Grid de reportes */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
-                    {/* Gráfico de tendencias */}
-                    <div className="lg:col-span-2">
-                        <TrendsChartCard startDate={startDate} endDate={endDate} />
-                    </div>
-
-                    {/* Análisis con IA - Basado en datos del usuario */}
-                    <div className="lg:col-span-2">
-                        <AIAnalysisCard startDate={startDate} endDate={endDate} />
-                    </div>
-
                     {/* Exportar reportes */}
                     <div className="lg:col-span-2">
                         <ExportReportsCard startDate={startDate} endDate={endDate} />
+                    </div>
+
+                    {/* Análisis de PDF con IA */}
+                    <div className="lg:col-span-2">
+                        <PDFAnalysisCard />
                     </div>
                 </div>
 
