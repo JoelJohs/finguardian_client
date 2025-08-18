@@ -135,9 +135,7 @@ export default function Reports() {
                             🚧 Próximamente
                         </div>
                     </div>
-                </div>
-
-                {/* Tips y recomendaciones */}
+                </div>                {/* Tips y recomendaciones */}
                 <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg border border-blue-200 p-6">
                     <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
                         <span className="text-2xl">💡</span>
